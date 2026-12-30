@@ -485,18 +485,20 @@ def run_qc_and_setting_audit(df: pd.DataFrame) -> dict:
     qc_df.to_csv(OUT / "qc_and_appearance_audit.csv", index=False)
     print(qc_df[["metric", "pat_median", "ctrl_median", "smd", "mwu_p", "rho_imcdf_within_pat", "rho_imcdf_within_ctrl"]].to_string(index=False))
 
-    # Probe actual video metadata (resolution, fps, duration, creation_year) for the 222 analyzable videos via ffprobe
+    # Probe actual video metadata (resolution, fps, duration, creation_year) for the 216 deduplicated analyzable videos via ffprobe
     pose_qc = pd.DataFrame(json.loads((ROOT / "data/pose_full/pose_qc.json").read_text()))
     pose_qc_ok = pose_qc[pose_qc["ok"]].copy()
     pose_qc_ok["study_uid"] = [f"{'P' if g == 'patient' else 'C'}_{int(s):03d}" for g, s in zip(pose_qc_ok["group"], pose_qc_ok["subject_id"])]
     pose_111 = pose_qc_ok[pose_qc_ok["study_uid"].isin(set(df["study_uid"]))].reset_index(drop=True)
+    _kept_idx = json.loads((OUT / "dedup_kept_indices.json").read_text())["kept_indices_in_222"]
+    pose_111 = pose_111.iloc[_kept_idx].reset_index(drop=True)
     with ThreadPoolExecutor(max_workers=8) as ex:
         meta_list = list(ex.map(probe_one_video, pose_111["video"].tolist()))
     meta_df = pd.DataFrame(meta_list)
     meta_df["group"] = pose_111["group"].values
     meta_df["study_uid"] = pose_111["study_uid"].values
-    meta_df.to_csv(OUT / "video_metadata_222_deid.csv", index=False)
-    print("\nVideo metadata by group (222 analyzable videos):")
+    meta_df.to_csv(OUT / "video_metadata_216_deid.csv", index=False)
+    print("\nVideo metadata by group (216 deduplicated analyzable videos):")
     print("  Resolutions:", meta_df.groupby(["group", "resolution"]).size().to_dict())
     print("  FPS:", meta_df.groupby(["group", "fps"]).size().to_dict())
     print("  Creation years:", meta_df.groupby(["group", "creation_year"]).size().to_dict())
@@ -513,7 +515,7 @@ def run_qc_and_setting_audit(df: pd.DataFrame) -> dict:
     p02 = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(p02)
     pv_df = pd.read_csv(OUT / "features_per_video_111.csv")
-    gei_embs = np.load(OUT / "gei_video_embeddings_222x432.npy")
+    gei_embs = np.load(OUT / "gei_video_embeddings_216x432.npy")
     colsets = p02.build_feature_sets(hi_df)
 
     _, hi_imcdf_met = p02.run_nested_cv(

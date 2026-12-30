@@ -2,7 +2,7 @@
 """03_openpose_robustness.py
 
 Analysis 4: Pose Estimator Robustness (OpenPose Body25 vs MediaPipe).
-  - Aligns gait_features_openpose_per_video.csv (222 videos, 111 locked subjects) to MediaPipe
+  - Aligns gait_features_openpose_per_video.csv (216 distinct videos, 111 locked subjects) to MediaPipe
     features_per_video_111.csv via study_uid (no PII/video_key written).
   - Computes subject-level (n=111) agreement for all 10 shared spatiotemporal parameters:
     ICC(2,1), ICC(3,1) with 95% CIs, Pearson r, Spearman rho, Bland-Altman bias & 95% LoA.
@@ -126,11 +126,21 @@ def main():
     df_lock = pd.read_csv(LEAK / "cohort_locked_111.csv").sort_values("study_uid").reset_index(drop=True)
     pv_mp = pd.read_csv(LEAK / "features_per_video_111.csv")
     st_df = pd.read_csv(LEAK / "recording_setting_subject_level_deid.csv")
-    gei = np.load(LEAK / "gei_video_embeddings_222x432.npy")
+    gei = np.load(LEAK / "gei_video_embeddings_216x432.npy")
 
     op_pv = pd.read_csv(ROOT / "data/features/gait_features_openpose_per_video.csv")
     op_pv["study_uid"] = [make_uid(g, s) for g, s in zip(op_pv["group"], op_pv["subject_id"])]
     op_pv = op_pv[op_pv["study_uid"].isin(set(df_lock["study_uid"]))].copy()
+    # Deduplicate OpenPose rows to exact 216 kept videos via (pose_id, round(fps_eff, 4))
+    _pq = pd.DataFrame(json.loads((ROOT / "data/pose_full/pose_qc.json").read_text()))
+    _pq = _pq[_pq["ok"]].copy()
+    _pq["study_uid"] = [make_uid(g, s) for g, s in zip(_pq["group"], _pq["subject_id"])]
+    _pq = _pq[_pq["study_uid"].isin(set(df_lock["study_uid"]))].reset_index(drop=True)
+    _pq = _pq.iloc[json.loads((LEAK / "dedup_kept_indices.json").read_text())["kept_indices_in_222"]].reset_index(drop=True)
+    _kept_op_keys = set(zip(_pq["pose_id"], (_pq["fps"] / _pq["stride"]).round(4)))
+    op_pv["_k"] = list(zip(op_pv["pose_id"], op_pv["fps_eff"].round(4)))
+    op_pv = op_pv[op_pv["_k"].isin(_kept_op_keys)].drop_duplicates("_k", keep="first").drop(columns=["_k"]).reset_index(drop=True)
+    assert len(op_pv) == 216, f"Expected 216 dedup OpenPose videos, got {len(op_pv)}"
     op_pv["view_tag"] = [tag_view(vk) for vk in op_pv["video_key"]]
 
     # Subject-level means for OpenPose and MediaPipe

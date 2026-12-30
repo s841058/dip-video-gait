@@ -763,9 +763,9 @@ def main():
 
     locked_df = pd.read_csv(OUT / "cohort_locked_111.csv")
     pv_df = pd.read_csv(OUT / "features_per_video_111.csv")
-    gei_embs = np.load(OUT / "gei_video_embeddings_222x432.npy")
+    gei_embs = np.load(OUT / "gei_video_embeddings_216x432.npy")
     assert len(locked_df) == 111
-    assert len(pv_df) == 222 and gei_embs.shape == (222, 432)
+    assert len(pv_df) == 216 and gei_embs.shape == (216, 432)
 
     colsets = build_feature_sets(locked_df)
     all_metrics: dict[str, dict] = {}

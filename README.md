@@ -36,7 +36,7 @@ export DIP_GAIT_ROOT="/path/to/project"
 
 Place the de-identified inputs under that root:
 
-- `results/leakfree_2026-12/`: `cohort_locked_111.csv`, `features_per_video_111.csv`, `gei_video_embeddings_222x432.npy`, and `recording_setting_subject_level_deid.csv`.
+- `results/leakfree_2026-12/`: `cohort_locked_111.csv`, `features_per_video_111.csv`, `gei_video_embeddings_216x432.npy`, `dedup_kept_indices.json`, and `recording_setting_subject_level_deid.csv`. The per-video tables contain the 216 distinct videos after removal of duplicate source files.
 - `data/pose_full/` and `data/pose_openpose/`: de-identified MediaPipe and OpenPose pose arrays. Additional inputs used by individual scripts include `data/pose_full/pose_qc.json`, `data/processed/patients_all_indicators.csv`, `data/features/gait_features_openpose_per_video.csv`, and `data/multimodal_private/esrs_severity_deid.csv`.
 - Additional private inputs for the ESRS and subscale analyses (authorized researchers only): `data/clinical.xlsx`, `data/multimodal_private/lists/list_3.xlsx`.
 - Additional intermediate inputs: `results/leakfree_2026-12/gass_decoded_audit.csv`, `results/leakfree_2026-12/medication/per_subject_spatiotemporal_111.csv`, and `results/leakfree_2026-12/gait_subscales/item_selection.md`, a record of the selected scale items. The subscale script checks that this record exists and prints its hash; its contents do not affect the calculations.

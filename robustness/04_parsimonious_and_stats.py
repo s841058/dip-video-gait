@@ -194,7 +194,7 @@ def main():
 
     df_lock = pd.read_csv(LEAK / "cohort_locked_111.csv").sort_values("study_uid").reset_index(drop=True)
     pv = pd.read_csv(LEAK / "features_per_video_111.csv")
-    gei = np.load(LEAK / "gei_video_embeddings_222x432.npy")
+    gei = np.load(LEAK / "gei_video_embeddings_216x432.npy")
     st_df = pd.read_csv(LEAK / "recording_setting_subject_level_deid.csv")
     d = df_lock.merge(st_df.drop(columns=["y_dip"]), on="study_uid", how="left")
     cols_map = p02.build_feature_sets(df_lock)

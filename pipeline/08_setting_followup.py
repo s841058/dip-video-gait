@@ -13,7 +13,7 @@ spec = importlib.util.spec_from_file_location("p02", str(Path(__file__).resolve(
 p02 = importlib.util.module_from_spec(spec); spec.loader.exec_module(p02)
 df = pd.read_csv(OUT / "cohort_locked_111.csv")
 pv = pd.read_csv(OUT / "features_per_video_111.csv")
-gei = np.load(OUT / "gei_video_embeddings_222x432.npy")
+gei = np.load(OUT / "gei_video_embeddings_216x432.npy")
 cols = p02.build_feature_sets(df)
 st = pd.read_csv(OUT / "recording_setting_subject_level_deid.csv")
 d = df.merge(st.drop(columns=["y_dip"]), on="study_uid", how="left")

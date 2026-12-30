@@ -23,7 +23,7 @@ p02 = importlib.util.module_from_spec(spec); spec.loader.exec_module(p02)
 t0 = time.time()
 df = pd.read_csv(OUT / "cohort_locked_111.csv")
 pv = pd.read_csv(OUT / "features_per_video_111.csv")
-gei = np.load(OUT / "gei_video_embeddings_222x432.npy")
+gei = np.load(OUT / "gei_video_embeddings_216x432.npy")
 cols = p02.build_feature_sets(df)
 res: dict = {}
 
@@ -63,6 +63,7 @@ pq = pd.DataFrame(json.loads((ROOT / "data/pose_full/pose_qc.json").read_text())
 pq = pq[pq["ok"]].copy()
 pq["study_uid"] = [f"{'P' if g == 'patient' else 'C'}_{int(s):03d}" for g, s in zip(pq["group"], pq["subject_id"])]
 pq = pq[pq["study_uid"].isin(set(df["study_uid"]))].reset_index(drop=True)
+pq = pq.iloc[json.loads((OUT / "dedup_kept_indices.json").read_text())["kept_indices_in_222"]].reset_index(drop=True)
 
 def probe(v):
     try:

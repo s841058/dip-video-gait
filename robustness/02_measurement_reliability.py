@@ -206,6 +206,7 @@ def main():
     pq = pq[pq["ok"]].copy()
     pq["study_uid"] = [make_uid(g, s) for g, s in zip(pq["group"], pq["subject_id"])]
     pq = pq[pq["study_uid"].isin(locked_uids)].reset_index(drop=True)
+    pq = pq.iloc[json.loads((LEAK / "dedup_kept_indices.json").read_text())["kept_indices_in_222"]].reset_index(drop=True)
 
     pass_half_rows = []
     pass_nonturn_rows = []
@@ -263,7 +264,7 @@ def main():
         tr_nt_subj.append(r3)
 
     pd.DataFrame(tr_half_subj).to_csv(TAB / "02_test_retest_splithalf_subject_111.csv", index=False)
-    pd.DataFrame(tr_half_vid).to_csv(TAB / "02_test_retest_splithalf_video_222.csv", index=False)
+    pd.DataFrame(tr_half_vid).to_csv(TAB / "02_test_retest_splithalf_video_216.csv", index=False)
     pd.DataFrame(tr_nt_subj).to_csv(TAB / "02_test_retest_nonturn_subject_111.csv", index=False)
 
     summary = {

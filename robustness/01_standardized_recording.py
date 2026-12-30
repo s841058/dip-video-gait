@@ -319,7 +319,7 @@ def main():
 
     df_lock = pd.read_csv(LEAK / "cohort_locked_111.csv")
     pv_orig = pd.read_csv(LEAK / "features_per_video_111.csv")
-    gei = np.load(LEAK / "gei_video_embeddings_222x432.npy")
+    gei = np.load(LEAK / "gei_video_embeddings_216x432.npy")
     st_df = pd.read_csv(LEAK / "recording_setting_subject_level_deid.csv")
 
     d_meta = df_lock.merge(st_df.drop(columns=["y_dip"]), on="study_uid", how="left")
@@ -329,6 +329,7 @@ def main():
     pq = pq[pq["ok"]].copy()
     pq["study_uid"] = [make_uid(g, s) for g, s in zip(pq["group"], pq["subject_id"])]
     pq = pq[pq["study_uid"].isin(locked_uids)].reset_index(drop=True)
+    pq = pq.iloc[json.loads((LEAK / "dedup_kept_indices.json").read_text())["kept_indices_in_222"]].reset_index(drop=True)
     pq["view_tag"] = [tag_view(vk) for vk in pq["video_key"]]
 
     # Extract standardized features for:

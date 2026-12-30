@@ -23,7 +23,7 @@ def decode(v):
 
 df = pd.read_csv(OUT / "cohort_locked_111.csv")
 pv = pd.read_csv(OUT / "features_per_video_111.csv")
-gei = np.load(OUT / "gei_video_embeddings_222x432.npy")
+gei = np.load(OUT / "gei_video_embeddings_216x432.npy")
 cols = p02.build_feature_sets(df)
 res = {}
 
@@ -72,7 +72,7 @@ print(gi.pivot(index="item", columns="score", values="rho").round(3).to_string()
 print(gi[gi.score == "norm_rms_z"][["item", "n", "rho", "p", "q_bh"]].round(4).to_string(index=False))
 
 # ---------- subset sensitivities ----------
-meta = pd.read_csv(OUT / "video_metadata_222_deid.csv")
+meta = pd.read_csv(OUT / "video_metadata_216_deid.csv")
 # subject resolution: patient subjects with any non-1024x576 video
 nonstd = set(meta.loc[meta.resolution != "1024x576", "study_uid"])
 print("subjects with non-1024x576 video:", len(nonstd), sorted(nonstd))
